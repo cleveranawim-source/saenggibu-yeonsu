@@ -2,7 +2,7 @@
 // 화면에 나온 글이 회차 자료(content/epNN.ts)와 글자 그대로 같은지, 그 밖의 글이 섞이지 않았는지 대조한다.
 //   node site/tools/verify.mjs            → site/dist
 //   node site/tools/verify.mjs sian/a     → 시안
-//   node site/tools/verify.mjs cards      → 요약 카드(site/cards/epNN.html). cards/no-banned 도 같다
+//   node site/tools/verify.mjs cards      → 요약 카드(site/cards/epNN.html). 금지어 쪽지를 넣은 견본은 cards/with-banned
 import fs from "node:fs";
 import path from "node:path";
 import { cardData, stringsOf } from "./lib/card-data.mjs";
@@ -52,7 +52,7 @@ function check(file, mustHave, mayHave) {
 
 // 요약 카드: 카드에 실린 글이 회차 자료의 그 자리 글과 글자 그대로 같은지, 다른 글이 섞이지 않았는지
 if ((process.argv[2] ?? "").split("/")[0] === "cards") {
-  const withBanned = !process.argv[2].includes("no-banned");
+  const withBanned = process.argv[2].includes("with-banned");
   const raw = await loadRawEpisodes();
   let count = 0;
   for (const ep of raw) {

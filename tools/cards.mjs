@@ -3,7 +3,9 @@
 //   node site/tools/cards.mjs            10회차 모두
 //   node site/tools/cards.mjs 6 9        고른 회차만
 //   node site/tools/cards.mjs --out      다 만든 뒤 결과 폴더(~/Desktop/생기부-5분-연수/요약카드)에도 넣는다
-//   node site/tools/cards.mjs --no-banned 「오늘의 금지어」 쪽지 없는 견본을 site/cards/no-banned/ 에 만든다(비교용)
+//   node site/tools/cards.mjs --with-banned 「오늘의 금지어」 쪽지를 넣은 견본을 site/cards/with-banned/ 에 만든다(비교용)
+//
+// 카드에는 오늘의 한 문장과 핵심 4가지만 싣는다(2026-12-03 이승열 P "뺀 카드로": 금지어 쪽지는 싣지 않는다).
 //
 // 글은 회차 자료(content/epNN.ts)에서 읽은 것만 싣는다. 어느 자리의 글을 실을지는 site/src/card-picks.mjs.
 // 한 화면에 들어오지 않거나 글꼴이 빠지면 멈춘다(작게 줄여서 억지로 넣지 않는다).
@@ -143,9 +145,9 @@ function pngSize(file) {
 async function main() {
   const args = process.argv.slice(2);
   const wantOut = args.includes("--out");
-  const noBanned = args.includes("--no-banned");
-  const dir = noBanned ? path.join(CARDS, "no-banned") : CARDS;
-  if (noBanned && wantOut) throw new Error("--no-banned 은 비교용 견본입니다. --out 과 함께 쓰지 않습니다.");
+  const withBanned = args.includes("--with-banned");
+  const dir = withBanned ? path.join(CARDS, "with-banned") : CARDS;
+  if (withBanned && wantOut) throw new Error("--with-banned 은 비교용 견본입니다. --out 과 함께 쓰지 않습니다.");
   const only = args.filter((a) => /^\d+$/.test(a)).map(Number);
 
   const episodes = (await loadRawEpisodes()).filter((ep) => !only.length || only.includes(ep.no));
@@ -165,7 +167,7 @@ async function main() {
       const png = path.join(dir, `${name}.png`);
       // 카드 화면은 site/cards/ 에서 열리므로 글꼴은 한 칸 위 assets/fonts
       const fontBase = `${path.relative(dir, path.join(SITE, "assets/fonts")).split(path.sep).join("/")}/`;
-      fs.writeFileSync(html, cardHtml(data, { L: LABELS, fontBase, banned: !noBanned }));
+      fs.writeFileSync(html, cardHtml(data, { L: LABELS, fontBase, banned: withBanned }));
       fs.rmSync(png, { force: true });
 
       const fit = await shoot(browser, pathToFileURL(html).href, png);

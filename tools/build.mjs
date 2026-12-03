@@ -3,7 +3,8 @@
 //
 //   node site/tools/build.mjs          → site/dist  (올릴 사이트. 확정 시안으로 만든다)
 //   node site/tools/build.mjs --sian   → site/sian/a, b, c  (시안 비교용. 영상·글꼴은 site/dist 것을 함께 쓴다)
-//   node site/tools/build.mjs --cards  → 움짤 자리에 요약 카드를 건다(먼저 node site/tools/cards.mjs 로 카드를 만들어 둔다)
+//   움짤 자리에는 요약 카드를 건다(먼저 node site/tools/cards.mjs 로 카드를 만들어 둔다). 2026-12-03 확정.
+//   node site/tools/build.mjs --gifs   → 카드 대신 예전처럼 움짤을 건다
 //
 // 하는 일: ① 회차 문구 뽑기(content/epNN.ts) ② 영상·움짤 복사(바탕화면 결과 폴더) ③ 화면 만들기
 import { createHash } from "node:crypto";
@@ -22,8 +23,8 @@ const SITE_URL = "https://cleveranawim-source.github.io/saenggibu-yeonsu/";
 const ALL_DESIGNS = ["a", "b", "c"];
 
 const sian = process.argv.includes("--sian");
-/** 요약 카드를 거는가. 카드가 확정되어 올릴 때부터는 true 로 바꿔 늘 카드로 만든다. */
-const USE_CARDS = process.argv.includes("--cards");
+/** 요약 카드를 거는가. 2026-12-03 카드가 확정되어 늘 카드로 만든다(--gifs 를 주면 움짤). */
+const USE_CARDS = !process.argv.includes("--gifs");
 const dist = path.join(SITE, "dist");
 
 const write = (file, text) => {

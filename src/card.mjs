@@ -178,9 +178,9 @@ const fitScript = (maxK) => `window.__fit = (async () => {
 })();`;
 
 /**
- * banned: false 이면 「오늘의 금지어」 쪽지 없이 한 문장과 핵심만 싣는다(그만큼 글자를 더 키운다).
+ * 카드에는 한 문장과 핵심만 싣는다(그만큼 글자를 키운다). banned: true 이면 「오늘의 금지어」 쪽지도 넣는다(비교용 견본).
  */
-export function cardHtml(data, { L, fontBase, banned: withBanned = true }) {
+export function cardHtml(data, { L, fontBase, banned: withBanned = false }) {
   const points = data.points
     .map((p) => `<li><span class="n">${p.no}</span><div><h3>${flat(p.title)}</h3>${p.lines.map(lineHtml).join("")}</div></li>`)
     .join("\n");
