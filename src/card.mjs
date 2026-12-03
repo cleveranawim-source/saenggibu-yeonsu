@@ -106,6 +106,10 @@ h1.s3{font-size:calc(var(--k)*62px)}
 .ban .ar{color:var(--note-soft);align-self:center}
 .ban mark{background:linear-gradient(transparent 52%,var(--yellow) 52%,var(--yellow) 94%,transparent 94%);color:inherit;font-weight:800;padding:0 .08em}
 .ban strong{color:inherit}
+.ban ul.names{display:flex;flex-wrap:wrap;gap:calc(var(--k)*6px) calc(var(--k)*36px)}
+.ban .kind{margin-top:calc(var(--k)*16px);display:flex;flex-wrap:wrap;align-items:center;gap:.2em .5em;font-size:calc(var(--k)*36px);line-height:1.36}
+.ban .tag{display:inline-block;white-space:nowrap;background:var(--yellow);color:var(--note-ink);font-size:calc(var(--k)*30px);font-weight:700;line-height:1;padding:.42em .56em;border-radius:5px}
+.ban .kind strong{background:linear-gradient(transparent 52%,var(--yellow) 52%,var(--yellow) 94%,transparent 94%);font-weight:800;padding:0 .08em}
 `;
 
 function lineHtml(l) {
@@ -167,7 +171,7 @@ const fitScript = (maxK) => `window.__fit = (async () => {
     over: Math.max(0, box.scrollHeight - box.clientHeight),
     fonts: weights.every((w) => document.fonts.check(w + " 40px A2Z")) ? "ok" : "missing",
     body: px(".l:not(.sub), .one p, .pts h3, .ban li"),
-    small: px(".l, .tab, .rule, .who, .ban h2, .stamp, .series"),
+    small: px(".l, .tab, .rule, .who, .ban h2, .stamp, .series, .tag, .kind"),
   };
   Object.assign(root.dataset, res);
   return res;
@@ -180,9 +184,15 @@ export function cardHtml(data, { L, fontBase, banned: withBanned = true }) {
   const points = data.points
     .map((p) => `<li><span class="n">${p.no}</span><div><h3>${flat(p.title)}</h3>${p.lines.map(lineHtml).join("")}</div></li>`)
     .join("\n");
+  // 바꿀 말이 있는 낱말은 줄 긋고 → 바꿀 말. 원문에 바꿀 말이 없는 이름은 줄만 긋고 갈래와 한마디를 붙인다(영상 장면과 같게)
+  const namesOnly = data.banned.every((w) => !w.to);
   const banned = data.banned
-    .map((w) => `<li><del>${line(w.from)}</del><span class="to">${ICON.arrow}<mark>${line(w.to)}</mark></span></li>`)
+    .map((w) => `<li><del>${line(w.from)}</del>${w.to ? `<span class="to">${ICON.arrow}<mark>${line(w.to)}</mark></span>` : ""}</li>`)
     .join("\n");
+  const bannedKind =
+    data.bannedLabel || data.bannedNote
+      ? `\n  <p class="kind">${data.bannedLabel ? `<span class="tag">${esc(data.bannedLabel)}</span>` : ""}${data.bannedNote ? `<span class="say">${line(data.bannedNote)}</span>` : ""}</p>`
+      : "";
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -213,9 +223,9 @@ ${
     ? `<section class="ban">
   <h2>${esc(L.banned)}</h2>
   <span class="stamp">${esc(L.stamp)}</span>
-  <ul>
+  <ul${namesOnly ? ' class="names"' : ""}>
 ${banned}
-  </ul>
+  </ul>${bannedKind}
 </section>`
     : ""
 }

@@ -1,6 +1,6 @@
 // 시안 C 「벽에 건 칠판」 — 밝은 교실 벽에 작은 칠판 10개를 걸었다. 글은 벽 위에 짙은 글씨로 읽힌다.
 import { esc, rich } from "../../tools/lib/html.mjs";
-import { RESET, TOKENS, arrowIcon, boardBg, cardTag, fontFaces, gifTag, neighbors, playIcon, videoTag } from "../parts.mjs";
+import { RESET, TOKENS, arrowIcon, bannedHtml, boardBg, cardTag, fontFaces, gifTag, neighbors, playIcon, videoTag } from "../parts.mjs";
 
 const css = ({ fontBase }) => `${fontFaces(fontBase)}
 :root{${TOKENS} --wall:#F4EFDF; --wall-line:#DCD3B8; --ink:#20302A; --ink-soft:#56635B; --gut:clamp(18px,4vw,64px); --hang:0 10px 0 rgba(60,48,24,.16)}
@@ -14,7 +14,7 @@ a:focus-visible{outline:3px solid var(--board);outline-offset:4px;border-radius:
 .who>span{background:var(--ink);color:var(--wall);padding:6px 8px}
 .who b{font-weight:700;padding:6px 9px}
 .soon{display:inline-block;border:2px dashed var(--wall-line);color:var(--ink-soft);border-radius:6px;padding:7px 11px;font-size:14px;line-height:1;white-space:nowrap}
-mark,.hl strong{background:linear-gradient(transparent 55%,var(--yellow) 55%,var(--yellow) 95%,transparent 95%);color:inherit;font-weight:800;padding:0 2px}
+mark,.hl strong,.sheet .kind strong{background:linear-gradient(transparent 55%,var(--yellow) 55%,var(--yellow) 95%,transparent 95%);color:inherit;font-weight:800;padding:0 2px}
 /* 칠판: 나무틀 + 초록 판 */
 .board{background:${boardBg("var(--board)")};color:var(--chalk);border:10px solid var(--wood);border-radius:3px;box-shadow:inset 0 0 0 3px var(--wood-deep),inset 0 0 40px rgba(0,0,0,.3),var(--hang)}
 
@@ -95,6 +95,9 @@ mark,.hl strong{background:linear-gradient(transparent 55%,var(--yellow) 55%,var
 .sheet del{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px}
 .sheet .to{display:inline-flex;align-items:baseline;gap:12px}
 .sheet .to .ico-arrow{align-self:center;flex:none}
+.sheet ul.names{display:flex;flex-wrap:wrap;gap:10px 30px}
+.sheet .kind{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:clamp(18px,1.6vw,22px);line-height:1.4}
+.sheet .tag{display:inline-block;white-space:nowrap;background:var(--yellow);color:var(--on-yellow);font-size:.86em;font-weight:700;line-height:1;padding:.44em .58em;border-radius:5px}
 
 .doc{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:2px solid var(--wall-line);border-bottom:2px solid var(--wall-line);padding:18px 0}
 .doc a{display:inline-flex;background:var(--board);color:var(--chalk);font-weight:700;border-radius:6px;padding:11px 15px;line-height:1}
@@ -207,9 +210,7 @@ function episode(ctx, ep) {
   const points = ep.points
     .map((p) => `<li><span class="n">${p.no}</span><span class="t">${p.titles.map((t) => `<span>${rich(t)}</span>`).join("")}</span></li>`)
     .join("\n");
-  const banned = ep.banned
-    .map((w) => `<li><del>${rich(w.from)}</del><span class="to">${arrowIcon()}<mark>${rich(w.to)}</mark></span></li>`)
-    .join("\n");
+  const banned = bannedHtml(ep);
   const pagerLink = (e, cls, label, dir) =>
     e
       ? `<a class="${cls} board" href="${ctx.rel}${e.no}/"><span class="dir">${dir === "left" ? arrowIcon("left") : ""}${esc(label)}${
@@ -238,9 +239,7 @@ function episode(ctx, ep) {
     <section class="sheet">
       <h2>${esc(L.banned)}</h2>
       <span class="stamp">${esc(L.stamp)}</span>
-      <ul>
-${banned}
-      </ul>
+      ${banned}
     </section>
     <section class="points">
       <h2>${esc(L.points(ep.points.length))}</h2>

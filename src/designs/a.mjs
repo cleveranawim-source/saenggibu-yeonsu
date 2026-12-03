@@ -1,6 +1,6 @@
 // 시안 A 「분필 시간표」 — 화면 전체가 칠판 한 장. 10회차를 분필로 그은 시간표 칸에 적는다.
 import { esc, rich } from "../../tools/lib/html.mjs";
-import { RESET, TOKENS, arrowIcon, boardBg, fontFaces, gifTag, neighbors, playIcon, videoTag } from "../parts.mjs";
+import { RESET, TOKENS, arrowIcon, bannedHtml, boardBg, fontFaces, gifTag, neighbors, playIcon, videoTag } from "../parts.mjs";
 
 const css = ({ fontBase }) => `${fontFaces(fontBase)}
 :root{${TOKENS} --frame:16px; --gut:clamp(20px,3.4vw,56px)}
@@ -201,9 +201,7 @@ function episode(ctx, ep) {
   const points = ep.points
     .map((p) => `<li><span class="n">${p.no}</span><span class="t">${p.titles.map((t) => `<span>${rich(t)}</span>`).join("")}</span></li>`)
     .join("\n");
-  const banned = ep.banned
-    .map((w) => `<li><del>${rich(w.from)}</del><span class="to">${arrowIcon()}<mark>${rich(w.to)}</mark></span></li>`)
-    .join("\n");
+  const banned = bannedHtml(ep);
   const pagerLink = (e, cls, label, dir) =>
     e
       ? `<a class="${cls}" href="${ctx.rel}${e.no}/"><span class="dir">${dir === "left" ? arrowIcon("left") : ""}${esc(label)}${
@@ -233,9 +231,7 @@ function episode(ctx, ep) {
     <section class="sheet">
       <h2>${esc(L.banned)}</h2>
       <span class="stamp">${esc(L.stamp)}</span>
-      <ul>
-${banned}
-      </ul>
+      ${banned}
     </section>
     <section class="points">
       <h2>${esc(L.points(ep.points.length))}</h2>

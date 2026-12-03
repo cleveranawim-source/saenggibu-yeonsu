@@ -27,6 +27,12 @@ const squash = (s) => plain(s).replace(/\s+/g, "");
 
 const labelTexts = Object.values(LABELS).flatMap((v) => (typeof v === "function" ? [] : [v]));
 const epLabels = (n) => [LABELS.episode(n), LABELS.points(4), LABELS.points(n)];
+/** 금지어 쪽지에 보여야 하는 글: 낱말, (있으면) 바꿀 말, (있으면) 갈래와 한마디 */
+const bannedTexts = (d) => [
+  ...d.banned.flatMap((w) => [["금지어", w.from], ...(w.to ? [["바꿀 말", w.to]] : [])]),
+  ...(d.bannedLabel ? [["금지어 갈래", d.bannedLabel]] : []),
+  ...(d.bannedNote ? [["금지어 한마디", d.bannedNote]] : []),
+];
 let problems = 0;
 const fail = (msg) => {
   problems += 1;
@@ -64,7 +70,7 @@ if ((process.argv[2] ?? "").split("/")[0] === "cards") {
         ["주 대상", d.audience],
         ["한 문장", d.shortLine],
         ...d.points.flatMap((p) => [[`핵심 ${p.no}`, p.title], ...p.lines.flatMap((l) => stringsOf(l).map((t) => [`핵심 ${p.no} 문구`, t]))]),
-        ...(withBanned ? d.banned.flatMap((w) => [["금지어", w.from], ["바꿀 말", w.to]]) : []),
+        ...(withBanned ? bannedTexts(d) : []),
       ],
       [LABELS.series, LABELS.audience, LABELS.oneLine, LABELS.banned, LABELS.stamp, LABELS.episode(d.no), LABELS.points(d.points.length)],
     );
@@ -93,7 +99,7 @@ for (const e of episodes) {
       ["주 대상", e.audience],
       ["한 문장", e.shortLine],
       ...e.points.flatMap((p) => p.titles.map((t) => [`핵심 ${p.no}`, t])),
-      ...e.banned.flatMap((w) => [["금지어", w.from], ["바꿀 말", w.to]]),
+      ...bannedTexts(e),
     ],
     [...labelTexts, "PDF", ...allTitles, ...epLabels(e.points.length)],
   );

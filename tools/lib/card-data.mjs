@@ -81,6 +81,10 @@ export function cardData(ep) {
     if (!scene) throw new Error(`${ctx}: 장면 ${pick.scene ?? 0} 이(가) 없습니다`);
     return { no, title: str(scene.title, ctx), lines: pick.lines.map((p) => line(scene, p, ctx)) };
   });
-  const banned = ep.scenes.filter((s) => s.kind === "banned").flatMap((s) => s.words.map((w) => ({ from: w.from, to: w.to })));
-  return { no: ep.no, slug: ep.slug, title: ep.title, audience: ep.audience, shortLine: ep.shortLine, points, banned };
+  // 바꿀 말이 없는 이름(to 없음)은 갈래(label)와 한마디(note)가 함께 온다
+  const bannedScenes = ep.scenes.filter((s) => s.kind === "banned");
+  const banned = bannedScenes.flatMap((s) => s.words.map((w) => ({ from: w.from, to: w.to ?? null })));
+  const bannedLabel = bannedScenes.find((s) => s.label)?.label ?? null;
+  const bannedNote = bannedScenes.find((s) => s.note)?.note ?? null;
+  return { no: ep.no, slug: ep.slug, title: ep.title, audience: ep.audience, shortLine: ep.shortLine, points, banned, bannedLabel, bannedNote };
 }

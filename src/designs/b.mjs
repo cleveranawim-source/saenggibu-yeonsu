@@ -1,6 +1,6 @@
 // 시안 B 「칠판에 붙인 쪽지」 — 칠판 위에 크림색 쪽지 10장. 영상의 '한 칸씩' 장면(노란 번호 칸 + 쪽지)을 그대로 가져왔다.
 import { esc, rich } from "../../tools/lib/html.mjs";
-import { RESET, TOKENS, arrowIcon, boardBg, fontFaces, gifTag, neighbors, playIcon, videoTag } from "../parts.mjs";
+import { RESET, TOKENS, arrowIcon, bannedHtml, boardBg, fontFaces, gifTag, neighbors, playIcon, videoTag } from "../parts.mjs";
 
 const css = ({ fontBase }) => `${fontFaces(fontBase)}
 :root{${TOKENS} --frame:16px; --gut:clamp(18px,3.4vw,56px); --drop:0 8px 0 rgba(0,0,0,.28)}
@@ -196,9 +196,7 @@ function episode(ctx, ep) {
   const points = ep.points
     .map((p) => `<li><span class="n">${p.no}</span><span class="t">${p.titles.map((t) => `<span>${rich(t)}</span>`).join("")}</span></li>`)
     .join("\n");
-  const banned = ep.banned
-    .map((w) => `<li><del>${rich(w.from)}</del><span class="to">${arrowIcon()}<mark>${rich(w.to)}</mark></span></li>`)
-    .join("\n");
+  const banned = bannedHtml(ep);
   const pagerLink = (e, cls, label, dir) =>
     e
       ? `<a class="${cls}" href="${ctx.rel}${e.no}/"><span class="dir">${dir === "left" ? arrowIcon("left") : ""}${esc(label)}${
@@ -235,9 +233,7 @@ ${points}
       <section class="sheet">
         <h2>${esc(L.banned)}</h2>
         <span class="stamp">${esc(L.stamp)}</span>
-        <ul>
-${banned}
-        </ul>
+        ${banned}
       </section>
       <section class="doc${ctx.pdfHref ? "" : " wait"}">
         <h2>${esc(L.doc)}</h2>
