@@ -3,6 +3,8 @@ dist/
 # 시안 비교용·확인용 화면 그림(올리지 않는다)
 sian/
 shots/
+# 요약 카드 그림(node site/tools/cards.mjs 로 다시 만든다)
+cards/
 # 정리 문서 PDF 원본(허락 뒤 넣으면 dist 로 복사되어 사이트에만 실린다)
 pdf/
 .DS_Store

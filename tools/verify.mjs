@@ -2,9 +2,11 @@
 // 화면에 나온 글이 회차 자료(content/epNN.ts)와 글자 그대로 같은지, 그 밖의 글이 섞이지 않았는지 대조한다.
 //   node site/tools/verify.mjs            → site/dist
 //   node site/tools/verify.mjs sian/a     → 시안
+//   node site/tools/verify.mjs cards      → 요약 카드(site/cards/epNN.html). cards/no-banned 도 같다
 import fs from "node:fs";
 import path from "node:path";
-import { loadEpisodes, SITE } from "./lib/content.mjs";
+import { cardData, stringsOf } from "./lib/card-data.mjs";
+import { loadEpisodes, loadRawEpisodes, SITE } from "./lib/content.mjs";
 import { plain } from "./lib/html.mjs";
 import { LABELS } from "../src/labels.mjs";
 
@@ -40,6 +42,35 @@ function check(file, mustHave, mayHave) {
   for (const s of [...mustHave.map((m) => m[1]), ...mayHave].map(squash).sort((a, b) => b.length - a.length)) rest = rest.split(s).join("");
   rest = rest.replace(/[0-9\s·,.()→\-|/]/g, "");
   if (rest) fail(`${path.relative(SITE, file)}: 회차 자료·단추 이름에 없는 글 → "${rest.slice(0, 80)}"`);
+}
+
+// 요약 카드: 카드에 실린 글이 회차 자료의 그 자리 글과 글자 그대로 같은지, 다른 글이 섞이지 않았는지
+if ((process.argv[2] ?? "").split("/")[0] === "cards") {
+  const withBanned = !process.argv[2].includes("no-banned");
+  const raw = await loadRawEpisodes();
+  let count = 0;
+  for (const ep of raw) {
+    const file = path.join(root, `ep${String(ep.no).padStart(2, "0")}.html`);
+    if (!fs.existsSync(file)) {
+      fail(`${path.relative(SITE, file)}: 카드가 없음`);
+      continue;
+    }
+    count += 1;
+    const d = cardData(ep);
+    check(
+      file,
+      [
+        ["주제", d.title],
+        ["주 대상", d.audience],
+        ["한 문장", d.shortLine],
+        ...d.points.flatMap((p) => [[`핵심 ${p.no}`, p.title], ...p.lines.flatMap((l) => stringsOf(l).map((t) => [`핵심 ${p.no} 문구`, t]))]),
+        ...(withBanned ? d.banned.flatMap((w) => [["금지어", w.from], ["바꿀 말", w.to]]) : []),
+      ],
+      [LABELS.series, LABELS.audience, LABELS.oneLine, LABELS.banned, LABELS.stamp, LABELS.episode(d.no), LABELS.points(d.points.length)],
+    );
+  }
+  console.log(problems ? `대조 결과: 문제 ${problems}건 (${path.relative(SITE, root)})` : `대조 결과: 모두 글자 그대로 (${path.relative(SITE, root)} · 요약 카드 ${count}장)`);
+  process.exit(problems ? 1 : 0);
 }
 
 const allTitles = episodes.flatMap((e) => [e.title, LABELS.episode(e.no), e.audience]);

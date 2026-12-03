@@ -59,6 +59,14 @@ export function gifTag(ctx, ep) {
   )}">`;
 }
 
+/** 요약 카드(1080×1920 그림). 누르면 그림만 크게 열린다(휴대폰에서 저장·확대하기 쉽게). */
+export function cardTag(ctx, ep) {
+  const src = mediaUrl(ctx, ep.media.card);
+  return `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" width="1080" height="1920" loading="lazy" decoding="async" alt="${esc(
+    `${ctx.L.episode(ep.no)} ${ctx.L.card}`,
+  )}"></a>`;
+}
+
 /** 재생 표시(동그라미 안 세모). */
 export const playIcon = `<svg class="ico-play" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M16.5 12.8v14.4L28 20z" fill="currentColor"/></svg>`;
 

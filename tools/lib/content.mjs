@@ -46,3 +46,9 @@ export async function loadEpisodes() {
   const mod = await import(pathToFileURL(path.join(PROJECT, "content/index.ts")).href);
   return mod.EPISODES.map(shape).sort((a, b) => a.no - b.no);
 }
+
+/** 회차 자료를 손대지 않은 그대로(요약 카드가 장면 안의 문구를 자리로 찾아 쓸 때). */
+export async function loadRawEpisodes() {
+  const mod = await import(pathToFileURL(path.join(PROJECT, "content/index.ts")).href);
+  return [...mod.EPISODES].sort((a, b) => a.no - b.no);
+}

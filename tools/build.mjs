@@ -3,6 +3,7 @@
 //
 //   node site/tools/build.mjs          → site/dist  (올릴 사이트. 확정 시안으로 만든다)
 //   node site/tools/build.mjs --sian   → site/sian/a, b, c  (시안 비교용. 영상·글꼴은 site/dist 것을 함께 쓴다)
+//   node site/tools/build.mjs --cards  → 움짤 자리에 요약 카드를 건다(먼저 node site/tools/cards.mjs 로 카드를 만들어 둔다)
 //
 // 하는 일: ① 회차 문구 뽑기(content/epNN.ts) ② 영상·움짤 복사(바탕화면 결과 폴더) ③ 화면 만들기
 import { createHash } from "node:crypto";
@@ -21,6 +22,8 @@ const SITE_URL = "https://cleveranawim-source.github.io/saenggibu-yeonsu/";
 const ALL_DESIGNS = ["a", "b", "c"];
 
 const sian = process.argv.includes("--sian");
+/** 요약 카드를 거는가. 카드가 확정되어 올릴 때부터는 true 로 바꿔 늘 카드로 만든다. */
+const USE_CARDS = process.argv.includes("--cards");
 const dist = path.join(SITE, "dist");
 
 const write = (file, text) => {
@@ -112,6 +115,35 @@ console.log(`  ${texts.length}회차`);
 console.log("② 영상·움짤 복사");
 const media = syncMedia(path.join(dist, "media"), console.log);
 const episodes = texts.map((ep) => ({ ...ep, media: media[ep.no] ?? {} }));
+
+// 요약 카드: site/cards/epNN.png 를 올릴 폴더로 옮기고, 그 회차의 움짤은 올리지 않는다(결과 폴더의 움짤 파일은 그대로 둔다).
+// 카드를 걸지 않을 때는 올릴 폴더에 남은 카드를 치운다.
+const mediaDir = path.join(dist, "media");
+for (const name of fs.readdirSync(mediaDir)) if (/^ep\d\d-card\.png$/.test(name)) fs.rmSync(path.join(mediaDir, name));
+if (USE_CARDS) {
+  const missing = [];
+  for (const ep of episodes) {
+    const id = `ep${String(ep.no).padStart(2, "0")}`;
+    const src = path.join(SITE, "cards", `${id}.png`);
+    if (!fs.existsSync(src)) {
+      missing.push(`${ep.no}회차`);
+      continue;
+    }
+    const file = `${id}-card.png`;
+    fs.copyFileSync(src, path.join(mediaDir, file));
+    const bytes = fs.readFileSync(src);
+    ep.media = { ...ep.media, card: { file, bytes: bytes.length, v: createHash("sha1").update(bytes).digest("hex").slice(0, 8) } };
+    if (ep.media.gif) {
+      fs.rmSync(path.join(mediaDir, ep.media.gif.file), { force: true });
+      delete ep.media.gif;
+    }
+  }
+  if (missing.length) {
+    console.error(`멈춤: 요약 카드가 없는 회차가 있습니다(${missing.join(", ")}). 먼저 node site/tools/cards.mjs 를 돌려 주세요.`);
+    process.exit(1);
+  }
+  console.log(`  요약 카드 ${episodes.filter((e) => e.media.card).length}장 (움짤은 올리지 않음)`);
+}
 console.log(
   `  영상 ${episodes.filter((e) => e.media.video).length}편 · 움짤 ${episodes.filter((e) => e.media.gif).length}개` +
     `  (준비 중: ${episodes.filter((e) => !e.media.video).map((e) => e.no + "회차").join(", ") || "없음"})`,

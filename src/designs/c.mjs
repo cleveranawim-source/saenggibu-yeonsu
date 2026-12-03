@@ -1,6 +1,6 @@
 // 시안 C 「벽에 건 칠판」 — 밝은 교실 벽에 작은 칠판 10개를 걸었다. 글은 벽 위에 짙은 글씨로 읽힌다.
 import { esc, rich } from "../../tools/lib/html.mjs";
-import { RESET, TOKENS, arrowIcon, boardBg, fontFaces, gifTag, neighbors, playIcon, videoTag } from "../parts.mjs";
+import { RESET, TOKENS, arrowIcon, boardBg, cardTag, fontFaces, gifTag, neighbors, playIcon, videoTag } from "../parts.mjs";
 
 const css = ({ fontBase }) => `${fontFaces(fontBase)}
 :root{${TOKENS} --wall:#F4EFDF; --wall-line:#DCD3B8; --ink:#20302A; --ink-soft:#56635B; --gut:clamp(18px,4vw,64px); --hang:0 10px 0 rgba(60,48,24,.16)}
@@ -69,6 +69,8 @@ mark,.hl strong{background:linear-gradient(transparent 55%,var(--yellow) 55%,var
 .screen{box-shadow:var(--hang);border-radius:3px;overflow:hidden;background:#000}
 .screen video{width:100%;height:auto;aspect-ratio:16/9}
 .card img{width:100%;height:auto;border-radius:3px;box-shadow:var(--hang)}
+.card a{display:block;border-radius:3px}
+.card a:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}
 .hole{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--chalk-soft);font-size:clamp(16px,1.6vw,22px);line-height:1.5;padding:16px}
 .hole.h-video{aspect-ratio:16/9}
 .hole.h-gif{aspect-ratio:9/16;font-size:15px}
@@ -122,6 +124,8 @@ mark,.hl strong{background:linear-gradient(transparent 55%,var(--yellow) 55%,var
   .card,.hole.h-gif{order:5;margin-top:44px}
   .doc{order:6;margin-top:44px}
   .card{width:min(300px,100%);align-self:center}
+  /* 요약 카드는 글을 읽는 그림이라 휴대폰에서는 화면 폭을 다 쓴다 */
+  .card.sum{width:min(460px,100%)}
   .hole.h-gif{aspect-ratio:auto;padding:22px}
   .bar{flex-direction:column;align-items:stretch;gap:12px}
   .nums a{flex:1;width:auto;min-width:0;height:44px}
@@ -194,9 +198,12 @@ function episode(ctx, ep) {
   const video = ep.media.video
     ? `<div class="screen">${videoTag(ctx, ep)}</div>`
     : `<div class="hole h-video board">${esc(L.video)} ${esc(L.soon)}</div>`;
-  const gif = ep.media.gif
-    ? `<figure class="card">${gifTag(ctx, ep)}</figure>`
-    : `<div class="hole h-gif board">${esc(L.gif)} ${esc(L.soon)}</div>`;
+  // 영상 옆자리: 요약 카드가 있으면 카드를, 없으면 움짤을 건다
+  const gif = ep.media.card
+    ? `<figure class="card sum">${cardTag(ctx, ep)}</figure>`
+    : ep.media.gif
+      ? `<figure class="card">${gifTag(ctx, ep)}</figure>`
+      : `<div class="hole h-gif board">${esc(L.gif)} ${esc(L.soon)}</div>`;
   const points = ep.points
     .map((p) => `<li><span class="n">${p.no}</span><span class="t">${p.titles.map((t) => `<span>${rich(t)}</span>`).join("")}</span></li>`)
     .join("\n");

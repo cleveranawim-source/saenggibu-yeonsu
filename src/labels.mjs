@@ -16,6 +16,7 @@ export const LABELS = {
   stamp: "기재 금지",
   video: "영상",
   gif: "움짤 카드",
+  card: "요약 카드",
   doc: "회차별 정리 문서",
   docOpen: "PDF 열기",
   soon: "준비 중",
