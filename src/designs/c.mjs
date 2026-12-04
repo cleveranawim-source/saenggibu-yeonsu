@@ -24,6 +24,9 @@ mark,.hl strong,.sheet .kind strong{background:linear-gradient(transparent 55%,v
 .hero h1{font-size:clamp(34px,4.6vw,64px);font-weight:700;line-height:1.08;letter-spacing:-.015em;display:flex;align-items:center;flex-wrap:wrap;gap:.3em .4em}
 .hero h1 .chip{font-size:.42em}
 .hero-notice{max-width:21em;font-size:clamp(14px,1.05vw,16px);line-height:1.6;color:var(--chalk-soft);border-left:3px solid var(--yellow);padding:2px 0 2px 14px;text-wrap:balance}
+.hero-notice{flex-shrink:0}
+.hero-notice span{display:inline-block}
+@media (max-width:359px){.hero{padding-left:12px;padding-right:12px}.hero-notice{font-size:13px;padding-left:10px}}
 .tray{position:relative;height:14px;margin:0 clamp(18px,3vw,40px);background:var(--wood);border-radius:0 0 4px 4px;box-shadow:inset 0 -3px 0 var(--wood-deep),0 7px 0 rgba(60,48,24,.16)}
 .tray i{position:absolute;bottom:12px;height:10px;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 .tray i:nth-child(1){left:5%;width:50px;background:#fff}
@@ -154,6 +157,11 @@ mark,.hl strong,.sheet .kind strong{background:linear-gradient(transparent 55%,v
 }
 `;
 
+// 첫머리 안내: 첫 줄은 쉼표까지, 나머지는 둘째 줄 (이승열 P 2026-12-04). 글자는 그대로, 줄만 나눈다.
+const noticeLines = (text) => {
+  const cut = text.indexOf(", ");
+  return cut < 0 ? esc(text) : `<span>${esc(text.slice(0, cut + 1))}</span><br><span>${esc(text.slice(cut + 2))}</span>`;
+};
 const who = (ctx, ep) => `<span class="who"><span>${esc(ctx.L.audience)}</span><b>${rich(ep.audience)}</b></span>`;
 
 function home(ctx) {
@@ -179,7 +187,7 @@ function home(ctx) {
       <p class="hero-year">${esc(L.year)}</p>
       <h1>${esc(L.name)} <span class="chip">${esc(L.archive)}</span></h1>
     </div>
-    <p class="hero-notice">${esc(L.notice)}</p>
+    <p class="hero-notice">${noticeLines(L.notice)}</p>
   </div>
   <div class="tray" aria-hidden="true"><i></i><i></i><i></i></div>
 </header>
