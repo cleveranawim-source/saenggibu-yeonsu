@@ -80,7 +80,7 @@ async function buildOne(designId, outDir, { mediaBase, fontBase, pdfHref, episod
   write(
     path.join(outDir, "index.html"),
     page({
-      title: `${LABELS.name} ${LABELS.archive}`,
+      title: LABELS.name, // 「다시 보기」라는 이름은 쓰지 않는다 (이승열 P 2026-12-04)
       css: cssV,
       rel: "",
       body: design.home(home),

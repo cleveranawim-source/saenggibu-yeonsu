@@ -21,8 +21,7 @@ mark,.hl strong,.sheet .kind strong{background:linear-gradient(transparent 55%,v
 /* ── 첫 화면 ── */
 .hero{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding:clamp(24px,3.4vw,46px) clamp(22px,3.4vw,50px) clamp(26px,3.4vw,44px);border-width:14px}
 .hero-year{font-size:clamp(16px,1.5vw,21px);color:var(--chalk-soft);margin-bottom:10px}
-.hero h1{font-size:clamp(34px,4.6vw,64px);font-weight:700;line-height:1.08;letter-spacing:-.015em;display:flex;align-items:center;flex-wrap:wrap;gap:.3em .4em}
-.hero h1 .chip{font-size:.42em}
+.hero h1{font-size:clamp(34px,4.6vw,64px);font-weight:700;line-height:1.08;letter-spacing:-.015em}
 .hero-notice{max-width:21em;font-size:clamp(14px,1.05vw,16px);line-height:1.6;color:var(--chalk-soft);border-left:3px solid var(--yellow);padding:2px 0 2px 14px;text-wrap:balance}
 .hero-notice{flex-shrink:0}
 .hero-notice span{display:inline-block}
@@ -185,7 +184,7 @@ function home(ctx) {
   <div class="hero board">
     <div>
       <p class="hero-year">${esc(L.year)}</p>
-      <h1>${esc(L.name)} <span class="chip">${esc(L.archive)}</span></h1>
+      <h1>${esc(L.name)}</h1>
     </div>
     <p class="hero-notice">${noticeLines(L.notice)}</p>
   </div>
